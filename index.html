@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f4c5c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ESTADO CRED" />
+  <title>ESTADO CRED - Situación Contable de tu Negocio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --petrol-dark: #0b3944;
+      --petrol: #0f4c5c;
+      --petrol-light: #1a6d82;
+      --gold: #d9a441;
+      --ok-green: #16a34a;
+      --bg-app: #f1f5f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-app);
+      color: #0f2930;
+      margin: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bg-petrol { background-color: var(--petrol); }
+    .bg-petrol-dark { background-color: var(--petrol-dark); }
+    .text-petrol { color: var(--petrol); }
+    .border-petrol { border-color: var(--petrol); }
+    /* Semáforo de rentabilidad */
+    .rent-loss { background-color: #fee2e2 !important; color: #991b1b !important; }
+    .rent-low { background-color: #ffedd5 !important; color: #9a3412 !important; }
+    .rent-mid { background-color: #fef9c3 !important; color: #854d0e !important; }
+    .rent-normal { background-color: #ffffff; color: #0f2930; }
+    .rent-high { background-color: #dcfce7 !important; color: #166534 !important; }
+    /* Scrollbars suaves en tablas */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .table-wrap::-webkit-scrollbar { height: 6px; }
+    .table-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    /* Impresión / PDF del corte */
+    @media print {
+      header, nav, .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-only-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    /* Estilo inputs compactos en tablas */
+    .cell-input {
+      width: 100%;
+      min-width: 72px;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      background: #fff;
+      color: #0f2930;
+    }
+    .cell-input:focus { outline: none; border-color: var(--petrol); box-shadow: 0 0 0 2px rgba(15,76,92,0.15); }
+    .safe-pb { padding-bottom: 84px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ENCABEZADO SUPERIOR -->
+  <header class="bg-petrol-dark text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="app.navigate('menu')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1a6d82] to-[#0b3944] border border-white/25 flex items-center justify-center shadow-inner shrink-0">
+          <span class="font-extrabold text-lg tracking-tight text-white">EC</span>
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-wide">ESTADO CRED</h1>
+          <p class="text-[10px] sm:text-xs text-teal-100/90 uppercase tracking-wider">Situación Contable de tu Negocio</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="online-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] bg-white/10 px-2.5 py-1 rounded-full border border-white/15">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Offline Protegido
+        </span>
+        <button onclick="app.navigate('ajustes')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition text-white" title="Ajustes">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main id="app-content" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 safe-pb"></main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="no-print max-w-6xl w-full mx-auto px-4 pb-20 sm:pb-6 text-center text-xs text-slate-500">
+    <div id="footer-status" class="bg-white/80 border border-slate-200 rounded-xl px-3 py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+      <span>Último corte: Sin cortes aún</span>
+      <span>•</span>
+      <span class="text-emerald-700 font-semibold">Conexión: Offline Protegido</span>
+    </div>
+  </footer>
+
+  <!-- NAVEGACIÓN INFERIOR (Móvil & Tablet) -->
+  <nav class="no-print fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-40 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+    <div class="max-w-3xl mx-auto grid grid-cols-6 text-[10px] sm:text-xs font-medium">
+      <button data-nav="menu" onclick="app.navigate('menu')" class="nav-btn py-2 flex flex-col items-center gap-0.5 text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span>Menú</span>
+      </button>
+      <button data-nav="inventario" onclick="app.navigate('inventario')" class="nav-btn py-2 flex flex-col items-center gap-0.5 text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        <span>Inventario</span>
+      </button>
+      <button data-nav="corte" onclick="app.navigate('corte')" class="nav-btn py-2 flex flex-col items-center gap-0.5 text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+        <span>Corte</span>
+      </button>
+      <button data-nav="entradas" onclick="app.navigate('entradas')" class="nav-btn py-2 flex flex-col items-center gap-0.5 text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        <span>Entradas</span>
+      </button>
+      <button data-nav="salidas" onclick="app.navigate('salidas')" class="nav-btn py-2 flex flex-col items-center gap-0.5 text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <span>Salidas</span>
+      </button>
+      <button data-nav="reportes" onclick="app.navigate('reportes')" class="nav-btn py-2 flex flex-col items-center gap-0.5 text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span>Reportes</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL GENÉRICO (SIN alert() ni confirm()) -->
+  <div id="modal-overlay" class="fixed inset-0 bg-black/50 backdrop-blur-[1px] z-50 hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden fade-in">
+      <div class="bg-petrol text-white px-4 py-3 flex items-center justify-between">
+        <h3 id="modal-title" class="font-bold text-sm sm:text-base">Aviso</h3>
+        <button onclick="ui.closeModal()" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div id="modal-body" class="p-4 text-sm text-slate-700 max-h-[70vh] overflow-y-auto"></div>
+      <div id="modal-footer" class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIONES -->
+  <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    /* ==========================================================
+       ESTADO CRED - LÓGICA COMPLETA OFFLINE (localStorage + PWA)
+       ========================================================== */
+    const STORAGE_KEY = 'ESTADO_CRED_DB_V1';
+
+    const DEFAULT_STATE = {
+      proveedores: [],       // [{ id, nombre }]
+      secciones: [],         // [{ id, nombre, esServicio, tieneProv2, productos: [...] }]
+      entradas: [],          // [{ id, fecha, seccionId, seccionNombre, prodId, codigo, producto, cajas, cantXCaja, piezas, precioCaja, precioUnit, tipoPago, montoTotal, diferencia, ahorroTexto }]
+      salidas: [],           // [{ id, fecha, tipo: 'corte'|'merma'|'traspaso', detalle, seccionNombre, producto, cantidad, costoTotal, corteNum }]
+      cortes: [],            // [{ numero, fecha, fechaISO, periodo, items: [...], totalVenta, totalGanancia, guardadoImagen }]
+      deudas: {
+        totalAbonado: 0,
+        abonos: []           // [{ id, fecha, monto, nota }]
+      },
+      corteBorrador: {
+        items: [],           // [{ seccionId, seccionNombre, prodId, codigo, producto, precioVenta, gananciaUnit, cantVendida }]
+        guardadoImagen: false
+      },
+      ultimoCorteFecha: null,
+      corteContador: 1
+    };
+
+    /* Utilidades de formato y cálculo */
+    const fmt = {
+      money: (n) => {
+        const val = Number(n) || 0;
+        return '$' + val.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      },
+      num: (n, d = 2) => {
+        const val = Number(n) || 0;
+        return val.toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: d });
+      },
+      todayISO: () => new Date().toISOString().split('T')[0],
+      dateLabel: (iso) => {
+        if (!iso) return '';
+        const [y, m, d] = iso.split('-');
+        const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        return `${parseInt(d, 10)} ${meses[parseInt(m, 10) - 1]} ${y}`;
+      },
+      uid: () => 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7)
+    };
+
+    /* Sistema de UI (Toasts y Modales personalizados) */
+    const ui = {
+      toast(msg, type = 'info') {
+        const colors = {
+          ok: 'bg-emerald-700 text-white',
+          error: 'bg-red-700 text-white',
+          warn: 'bg-amber-600 text-white',
+          info: 'bg-petrol-dark text-white'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium fade-in ${colors[type] || colors.info}`;
+        el.textContent = msg;
+        document.getElementById('toast-container').appendChild(el);
+        setTimeout(() => { el.remove(); }, 3200);
+      },
+      openModal({ title, bodyHTML, footerHTML }) {
+        document.getElementById('modal-title').textContent = title || 'ESTADO CRED';
+        document.getElementById('modal-body').innerHTML = bodyHTML || '';
+        document.getElementById('modal-footer').innerHTML = footerHTML || `<button onclick="ui.closeModal()" class="px-4 py-2 rounded-xl bg-petrol text-white text-xs font-semibold">Cerrar</button>`;
+        const ov = document.getElementById('modal-overlay');
+        ov.classList.remove('hidden');
+        ov.classList.add('flex');
+      },
+      closeModal() {
+        const ov = document.getElementById('modal-overlay');
+        ov.classList.add('hidden');
+        ov.classList.remove('flex');
+      },
+      confirm(title, message, onConfirm, confirmText = 'Confirmar') {
+        this.openModal({
+          title,
+          bodyHTML: `<p class="leading-relaxed">${message}</p>`,
+          footerHTML: `
+            <button onclick="ui.closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold">Cancelar</button>
+            <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-petrol text-white text-xs font-semibold">${confirmText}</button>
+          `
+        });
+        document.getElementById('modal-confirm-btn').onclick = () => {
+          this.closeModal();
+          if (typeof onConfirm === 'function') onConfirm();
+        };
+      }
+    };
+
+    /* Cálculos de producto */
+    function calcProducto(p, esServicio, tieneProv2) {
+      const cantCaja1 = Number(p.cantXCaja1) || 0;
+      const precioCaja1 = Number(p.precioCaja1) || 0;
+      const precioCompra1 = esServicio ? (Number(p.precioCompra1) || 0) : (cantCaja1 > 0 ? precioCaja1 / cantCaja1 : 0);
+
+      let precioCompra2 = 0;
+      let tiene2 = false;
+      if (!esServicio && tieneProv2) {
+        const cantCaja2 = Number(p.cantXCaja2) || 0;
+        const precioCaja2 = Number(p.precioCaja2) || 0;
+        if (cantCaja2 > 0 && precioCaja2 > 0) {
+          precioCompra2 = precioCaja2 / cantCaja2;
+          tiene2 = true;
+        }
+      }
+      const precioCompraProm = tiene2 ? (precioCompra1 + precioCompra2) / 2 : precioCompra1;
+      const precioVenta = Number(p.precioVenta) || 0;
+      const ganancia = precioVenta - precioCompraProm;
+      const rentabilidad = precioCompraProm > 0 ? (ganancia / precioCompraProm) * 100 : (precioVenta > 0 ? 100 : 0);
+
+      let rentClass = 'rent-normal';
+      if (rentabilidad <= 0) rentClass = 'rent-loss';
+      else if (rentabilidad <= 10) rentClass = 'rent-low';
+      else if (rentabilidad <= 20) rentClass = 'rent-mid';
+      else if (rentabilidad > 100) rentClass = 'rent-high';
+
+      return { precioCompra1, precioCompra2, precioCompraProm, ganancia, rentabilidad, rentClass };
+    }
+
+    /* Aplicación Principal */
+    const app = {
+      state: null,
+      view: 'menu',
+      editSeccionId: null,
+      editDraft: null,
+      salidasTab: 'ventas',
+      reportMode: 'general',
+      reportCorteNum: null,
+      corteOpenSecciones: {},
+
+      init() {
+        this.load();
+        this.registerInlinePWA();
+        this.updateFooter();
+        this.navigate('menu');
+        window.addEventListener('online', () => this.updateOnlineBadge());
+        window.addEventListener('offline', () => this.updateOnlineBadge());
+      },
+
+      load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            this.state = Object.assign({}, structuredClone(DEFAULT_STATE), parsed);
+            if (!this.state.deudas) this.state.deudas = { totalAbonado: 0, abonos: [] };
+            if (!this.state.corteBorrador) this.state.corteBorrador = { items: [], guardadoImagen: false };
+          } else {
+            this.state = structuredClone(DEFAULT_STATE);
+            this.save();
+          }
+        } catch (e) {
+          console.error('Error al cargar localStorage:', e);
+          this.state = structuredClone(DEFAULT_STATE);
+        }
+      },
+
+      save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+          this.updateFooter();
+        } catch (e) {
+          ui.toast('No se pudo guardar localmente. Exporta un respaldo.', 'error');
+        }
+      },
+
+      registerInlinePWA() {
+        try {
+          const manifest = {
+            name: 'ESTADO CRED - Situación Contable',
+            short_name: 'ESTADO CRED',
+            start_url: './',
+            display: 'standalone',
+            background_color: '#0b3944',
+            theme_color: '#0f4c5c',
+            icons: []
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+          const link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = URL.createObjectURL(blob);
+          document.head.appendChild(link);
+        } catch (_) {}
+      },
+
+      updateOnlineBadge() {
+        const el = document.getElementById('online-badge');
+        if (!el) return;
+        el.innerHTML = `<span class="w-2 h-2 rounded-full ${navigator.onLine ? 'bg-emerald-400' : 'bg-amber-400'}"></span> ${navigator.onLine ? 'Offline Protegido' : 'Modo Sin Internet'}`;
+      },
+
+      updateFooter() {
+        const el = document.getElementById('footer-status');
+        if (!el) return;
+        const ult = this.state.cortes.length > 0 ? this.state.cortes[this.state.cortes.length - 1] : null;
+        const ultText = ult ? `Corte #${ult.numero} (${ult.periodo || fmt.dateLabel(ult.fechaISO)})` : 'Sin cortes registrados aún';
+        el.innerHTML = `<span>Último corte: <strong>${ultText}</strong></span><span>•</span><span class="text-emerald-700 font-semibold">Conexión: Offline Protegido</span>`;
+      },
+
+      /* Cálculo global de Balance Contable */
+      getBalance() {
+        let activoCirculante = 0;   // Mostrador a costo
+        let activoNoCirculante = 0; // Bodega a costo
+        let potencialVenta = 0;     // Todo a precio venta
+        let totalProductos = 0;
+
+        this.state.secciones.forEach(sec => {
+          sec.productos.forEach(p => {
+            totalProductos++;
+            if (sec.esServicio) return;
+            const c = calcProducto(p, false, sec.tieneProv2);
+            const m = Number(p.mostrador) || 0;
+            const b = Number(p.bodega) || 0;
+            activoCirculante += m * c.precioCompraProm;
+            activoNoCirculante += b * c.precioCompraProm;
+            potencialVenta += (m + b) * (Number(p.precioVenta) || 0);
+          });
+        });
+
+        const activoTotal = activoCirculante + activoNoCirculante;
+        const totalCredito = this.state.entradas
+          .filter(e => e.tipoPago === 'Crédito')
+          .reduce((s, e) => s + (Number(e.montoTotal) || 0), 0);
+        const pasivoTotal = Math.max(0, totalCredito - (Number(this.state.deudas.totalAbonado) || 0));
+        const capitalContable = activoTotal - pasivoTotal;
+
+        return { activoCirculante, activoNoCirculante, activoTotal, potencialVenta, pasivoTotal, capitalContable, totalProductos };
+      },
+
+      navigate(view) {
+        this.view = view;
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.getAttribute('data-nav') === view;
+          btn.classList.toggle('text-petrol', active);
+          btn.classList.toggle('font-bold', active);
+          btn.classList.toggle('text-slate-500', !active);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        this.render();
+      },
+
+      render() {
+        const container = document.getElementById('app-content');
+        switch (this.view) {
+          case 'menu': container.innerHTML = this.renderMenu(); break;
+          case 'ajustes': container.innerHTML = this.renderAjustes(); break;
+          case 'inventario': container.innerHTML = this.renderInventario(); break;
+          case 'corte': container.innerHTML = this.renderCorte(); break;
+          case 'entradas': container.innerHTML = this.renderEntradas(); break;
+          case 'salidas': container.innerHTML = this.renderSalidas(); break;
+          case 'reportes':
+            container.innerHTML = this.renderReportes();
+            setTimeout(() => this.drawReportCharts(), 50);
+            break;
+          default: container.innerHTML = this.renderMenu();
+        }
+      },
+
+      /* ===================== 1. MENÚ PRINCIPAL ===================== */
+      renderMenu() {
+        const bal = this.getBalance();
+        const saludable = bal.capitalContable >= 0 && bal.pasivoTotal <= bal.activoTotal * 0.6;
+        const estadoBadge = saludable
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Estado: Saludable</span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Alerta: Revisa pasivos</span>`;
+
+        return `
+          <div class="space-y-4 fade-in">
+            <!-- Tarjeta principal de balance -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+              <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Activo Total (Valuado a Costo)</p>
+                  <div class="text-3xl sm:text-4xl font-extrabold text-petrol-dark mt-0.5">${fmt.money(bal.activoTotal)} <span class="text-sm font-semibold text-slate-400">MXN</span></div>
+                  <p class="text-xs text-slate-500 mt-1">Potencial de venta: <strong class="text-slate-700">${fmt.money(bal.potencialVenta)} MXN</strong></p>
+                </div>
+                <div class="text-right space-y-1">
+                  ${estadoBadge}
+                  <p class="text-[11px] text-slate-500">${this.state.cortes.length} cortes finalizados</p>
+                </div>
+              </div>
+
+              <!-- Sub-tarjetas Activo -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-100">
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+                  <p class="text-[11px] font-semibold text-slate-500">Activo Circulante (Mostrador)</p>
+                  <p class="text-lg font-bold text-slate-800 mt-0.5">${fmt.money(bal.activoCirculante)} <span class="text-[11px] font-normal text-slate-500">MXN</span></p>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+                  <p class="text-[11px] font-semibold text-slate-500">Activo No Circulante (Bodega)</p>
+                  <p class="text-lg font-bold text-slate-800 mt-0.5">${fmt.money(bal.activoNoCirculante)} <span class="text-[11px] font-normal text-slate-500">MXN</span></p>
+                </div>
+              </div>
+
+              <!-- Pasivo y Capital -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                <div class="bg-rose-50/60 rounded-xl p-3 border border-rose-100 flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-[11px] font-semibold text-rose-700">Pasivo Total (Deudas)</p>
+                    <p class="text-lg font-bold text-rose-800 mt-0.5">${fmt.money(bal.pasivoTotal)} <span class="text-[11px] font-normal text-rose-600">MXN</span></p>
+                    <p class="text-[10px] text-rose-600/90">Pendiente de pagar a proveedores</p>
+                  </div>
+                  <button onclick="app.openAbonoModal()" class="px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition shrink-0">Abonar</button>
+                </div>
+                <div class="bg-emerald-50/60 rounded-xl p-3 border border-emerald-100">
+                  <p class="text-[11px] font-semibold text-emerald-800">Capital Contable</p>
+                  <p class="text-lg font-bold text-emerald-900 mt-0.5">${fmt.money(bal.capitalContable)} <span class="text-[11px] font-normal text-emerald-700">MXN</span></p>
+                  <p class="text-[10px] text-emerald-700/90">Activo Total − Pasivo Total (Patrimonio neto)</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Cuadrícula de botones grandes -->
+            <section class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              ${this.menuCard('inventario', 'INVENTARIO', `${this.state.secciones.length} secciones • ${bal.totalProductos} prod.`, 'bg-petrol text-white', `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>`)}
+              ${this.menuCard('corte', 'CORTE DE CAJA', `Corte #${this.state.corteContador} ${this.state.corteBorrador.items.length ? '(en curso)' : 'listo'}`, 'bg-white text-slate-800 border-slate-200', `<svg class="w-6 h-6 text-petrol" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>`)}
+              ${this.menuCard('entradas', 'ENTRADAS', 'Registrar mercancía', 'bg-white text-slate-800 border-slate-200', `<svg class="w-6 h-6 text-petrol" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>`)}
+              ${this.menuCard('salidas', 'SALIDAS / MERMAS', 'Mermas y traspasos', 'bg-white text-slate-800 border-slate-200', `<svg class="w-6 h-6 text-petrol" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`)}
+              ${this.menuCard('reportes', 'REPORTES', 'Por corte e histórico', 'bg-white text-slate-800 border-slate-200', `<svg class="w-6 h-6 text-petrol" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>`)}
+              ${this.menuCard('ajustes', 'AJUSTES', 'Secciones y respaldo', 'bg-white text-slate-800 border-slate-200', `<svg class="w-6 h-6 text-petrol" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`)}
+            </section>
+          </div>
+        `;
+      },
+
+      menuCard(target, title, sub, cls, icon) {
+        const isDark = cls.includes('bg-petrol');
+        return `
+          <button onclick="app.navigate('${target}')" class="rounded-2xl border p-4 text-left shadow-sm hover:shadow-md transition active:scale-[0.98] flex flex-col gap-2 ${cls}">
+            <div class="w-10 h-10 rounded-xl ${isDark ? 'bg-white/15' : 'bg-teal-50'} flex items-center justify-center">${icon}</div>
+            <div>
+              <div class="font-extrabold text-sm tracking-wide">${title}</div>
+              <div class="text-[11px] ${isDark ? 'text-teal-100' : 'text-slate-500'} mt-0.5">${sub}</div>
+            </div>
+          </button>
+        `;
+      },
+
+      openAbonoModal() {
+        const bal = this.getBalance();
+        if (bal.pasivoTotal <= 0) {
+          ui.openModal({
+            title: 'Sin deudas pendientes',
+            bodyHTML: `<p>¡Excelente! Actualmente tu <strong>Pasivo Total</strong> es de $0.00 MXN.</p>`
+          });
+          return;
+        }
+        ui.openModal({
+          title: 'Abonar / Liquidar Deuda',
+          bodyHTML: `
+            <p class="mb-3">Deuda actual pendiente: <strong class="text-rose-700">${fmt.money(bal.pasivoTotal)} MXN</strong></p>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Monto a abonar (MXN)</label>
+            <input id="abono-monto" type="number" step="0.01" min="0.01" max="${bal.pasivoTotal}" value="${bal.pasivoTotal.toFixed(2)}" class="cell-input mb-3" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nota (opcional)</label>
+            <input id="abono-nota" type="text" placeholder="Ej. Pago a proveedor de dulces" class="cell-input" />
+          `,
+          footerHTML: `
+            <button onclick="ui.closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold">Cancelar</button>
+            <button onclick="app.registrarAbono()" class="px-4 py-2 rounded-xl bg-petrol text-white text-xs font-semibold">Registrar Abono</button>
+          `
+        });
+      },
+
+      registrarAbono() {
+        const monto = parseFloat(document.getElementById('abono-monto').value) || 0;
+        const nota = document.getElementById('abono-nota').value.trim();
+        if (monto <= 0) return ui.toast('Ingresa un monto válido.', 'warn');
+        this.state.deudas.totalAbonado = (Number(this.state.deudas.totalAbonado) || 0) + monto;
+        this.state.deudas.abonos.unshift({ id: fmt.uid(), fecha: fmt.todayISO(), monto, nota });
+        this.save();
+        ui.closeModal();
+        ui.toast(`Abono de ${fmt.money(monto)} registrado.`, 'ok');
+        this.render();
+      },
+
+      /* ===================== 2. AJUSTES ===================== */
+      renderAjustes() {
+        const provRows = this.state.proveedores.length
+          ? this.state.proveedores.map(pr => `
+              <tr class="border-t border-slate-100">
+                <td class="px-3 py-2 text-sm font-medium">${pr.nombre}</td>
+                <td class="px-3 py-2 text-right">
+                  <button onclick="app.eliminarProveedor('${pr.id}')" class="text-rose-600 hover:underline text-xs font-semibold">Eliminar</button>
+                </td>
+              </tr>`).join('')
+          : `<tr><td colspan="2" class="px-3 py-3 text-center text-xs text-slate-400">Sin proveedores registrados. Agrega uno arriba.</td></tr>`;
+
+        const editorHTML = this.editDraft ? this.renderSeccionEditor() : '';
+
+        return `
+          <div class="space-y-4 fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg font-extrabold text-petrol-dark">Ajustes y Configuración</h2>
+              <button onclick="app.navigate('menu')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">← Menú</button>
+            </div>
+
+            <!-- PROVEEDORES -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+              <h3 class="font-bold text-sm text-petrol-dark mb-2">1. Proveedores (Lista desplegable)</h3>
+              <div class="flex gap-2 mb-3">
+                <input id="nuevo-prov-nombre" type="text" placeholder="Nombre del proveedor (ej. Dulcería Central)" class="cell-input flex-1" />
+                <button onclick="app.agregarProveedor()" class="px-4 py-2 rounded-xl bg-petrol text-white text-xs font-semibold shrink-0">Agregar</button>
+              </div>
+              <div class="table-wrap border border-slate-200 rounded-xl">
+                <table class="w-full text-left">
+                  <thead class="bg-slate-50 text-[11px] uppercase text-slate-500">
+                    <tr><th class="px-3 py-2">Proveedor</th><th class="px-3 py-2 text-right">Acción</th></tr>
+                  </thead>
+                  <tbody>${provRows}</tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- SECCIONES DEL INVENTARIO -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+              <h3 class="font-bold text-sm text-petrol-dark mb-2">2. Secciones del Inventario</h3>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="app.startNuevaSeccion()" class="px-4 py-2 rounded-xl bg-petrol text-white text-xs font-semibold">+ Agregar Sección</button>
+                <button onclick="app.promptModificarSeccion()" class="px-4 py-2 rounded-xl bg-white border border-petrol text-petrol text-xs font-semibold">✎ Modificar Sección</button>
+              </div>
+              ${editorHTML}
+            </section>
+
+            <!-- RESPALDO DE SEGURIDAD -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+              <h3 class="font-bold text-sm text-petrol-dark mb-1">3. Respaldo de Seguridad Offline (.json)</h3>
+              <p class="text-xs text-slate-500 mb-3">Guarda una copia de todo tu inventario, proveedores, entradas y cortes para restaurarla en otro celular si lo necesitas.</p>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="app.exportarJSON()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">⬇ Exportar respaldo (.json)</button>
+                <label class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer hover:bg-slate-200">
+                  ⬆ Importar respaldo (.json)
+                  <input type="file" accept=".json" onchange="app.importarJSON(event)" class="hidden" />
+                </label>
+              </div>
+            </section>
+          </div>
+        `;
+      },
+
+      agregarProveedor() {
+        const inp = document.getElementById('nuevo-prov-nombre');
+        const nombre = (inp.value || '').trim();
+        if (!nombre) return ui.toast('Escribe el nombre del proveedor.', 'warn');
+        this.state.proveedores.push({ id: fmt.uid(), nombre });
+        this.save();
+        ui.toast('Proveedor agregado.', 'ok');
+        this.render();
+      },
+
+      eliminarProveedor(id) {
+        ui.confirm('Eliminar proveedor', '¿Seguro que deseas eliminar este proveedor de la lista?', () => {
+          this.state.proveedores = this.state.proveedores.filter(p => p.id !== id);
+          this.save();
+          this.render();
+        }, 'Eliminar');
+      },
+
+      startNuevaSeccion() {
+        this.editSeccionId = null;
+        this.editDraft = {
+          id: fmt.uid(),
+          nombre: '',
+          esServicio: false,
+          tieneProv2: false,
+          productos: [this.blankProducto(), this.blankProducto()]
+        };
+        this.render();
+      },
+
+      blankProducto() {
+        return {
+          id: fmt.uid(), codigo: '', producto: '', precioVenta: '',
+          mostrador: 0, bodega: 0,
+          prov1: '', cantXCaja1: '', precioCaja1: '', precioCompra1: '',
+          prov2: '', cantXCaja2: '', precioCaja2: ''
+        };
+      },
+
+      promptModificarSeccion() {
+        if (this.state.secciones.length === 0) {
+          ui.openModal({
+            title: 'Sin secciones',
+            bodyHTML: `<p>Aún no hay secciones registradas. Primero haz clic en <strong>"+ Agregar Sección"</strong> para crear una.</p>`
+          });
+          return;
+        }
+        const opts = this.state.secciones.map(s => `<option value="${s.id}">${s.nombre} (${s.productos.length} prod.)</option>`).join('');
+        ui.openModal({
+          title: 'Modificar Sección',
+          bodyHTML: `
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Selecciona la sección a editar</label>
+            <select id="select-mod-sec" class="cell-input">${opts}</select>
+          `,
+          footerHTML: `
+            <button onclick="ui.closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold">Cancelar</button>
+            <button onclick="app.cargarSeccionEditor()" class="px-4 py-2 rounded-xl bg-petrol text-white text-xs font-semibold">Editar</button>
+          `
+        });
+      },
+
+      cargarSeccionEditor() {
+        const id = document.getElementById('select-mod-sec').value;
+        const sec = this.state.secciones.find(s => s.id === id);
+        if (!sec) return;
+        this.editSeccionId = sec.id;
+        this.editDraft = structuredClone(sec);
+        ui.closeModal();
+        this.render();
+      },
+
+      toggleProv2() {
+        if (!this.editDraft.tieneProv2) {
+          ui.confirm('Agregar Proveedor 2', '¿Deseas agregar las columnas para un segundo proveedor y calcular automáticamente el Precio de Compra Promedio?', () => {
+            this.editDraft.tieneProv2 = true;
+            this.render();
+          }, 'Sí, agregar');
+        } else {
+          this.editDraft.tieneProv2 = false;
+          this.render();
+        }
+      },
+
+      renderSeccionEditor() {
+        const d = this.editDraft;
+        const provOptions = (selected) => `<option value="">-- Proveedor --</option>` + this.state.proveedores.map(pr => `<option value="${pr.nombre}" ${selected === pr.nombre ? 'selected' : ''}>${pr.nombre}</option>`).join('');
+
+        const rows = d.productos.map((p, i) => {
+          const calc = calcProducto(p, d.esServicio, d.tieneProv2);
+          return `
+            <tr class="border-t border-slate-200 ${calc.rentClass}">
+              <td class="p-1.5"><input class="cell-input" value="${p.codigo || ''}" onchange="app.updDraftProd(${i}, 'codigo', this.value)" placeholder="C01" /></td>
+              <td class="p-1.5"><input class="cell-input min-w-[130px]" value="${p.producto || ''}" onchange="app.updDraftProd(${i}, 'producto', this.value)" placeholder="Nombre producto" /></td>
+              <td class="p-1.5"><input class="cell-input" type="number" step="0.01" value="${p.precioVenta}" onchange="app.updDraftProd(${i}, 'precioVenta', this.value)" placeholder="0.00" /></td>
+              <td class="p-1.5 text-xs font-bold text-right whitespace-nowrap">${fmt.money(calc.ganancia)}</td>
+              <td class="p-1.5 text-xs font-bold text-right whitespace-nowrap">${calc.rentabilidad.toFixed(1)}%</td>
+              ${!d.esServicio ? `
+                <td class="p-1.5"><input class="cell-input w-16" type="number" min="0" value="${p.mostrador}" onchange="app.updDraftProd(${i}, 'mostrador', this.value)" /></td>
+                <td class="p-1.5"><input class="cell-input w-16" type="number" min="0" value="${p.bodega}" onchange="app.updDraftProd(${i}, 'bodega', this.value)" /></td>
+                <td class="p-1.5"><select class="cell-input min-w-[110px]" onchange="app.updDraftProd(${i}, 'prov1', this.value)">${provOptions(p.prov1)}</select></td>
+                <td class="p-1.5"><input class="cell-input w-16" type="number" min="1" value="${p.cantXCaja1}" onchange="app.updDraftProd(${i}, 'cantXCaja1', this.value)" placeholder="Pzas" /></td>
+                <td class="p-1.5"><input class="cell-input" type="number" step="0.01" value="${p.precioCaja1}" onchange="app.updDraftProd(${i}, 'precioCaja1', this.value)" placeholder="0.00" /></td>
+                <td class="p-1.5 text-xs font-semibold text-right whitespace-nowrap">${fmt.money(calc.precioCompra1)}</td>
+                ${d.tieneProv2 ? `
+                  <td class="p-1.5"><select class="cell-input min-w-[110px]" onchange="app.updDraftProd(${i}, 'prov2', this.value)">${provOptions(p.prov2)}</select></td>
+                  <td class="p-1.5"><input class="cell-input w-16" type="number" min="1" value="${p.cantXCaja2}" onchange="app.updDraftProd(${i}, 'cantXCaja2', this.value)" placeholder="Pzas" /></td>
+                  <td class="p-1.5"><input class="cell-input" type="number" step="0.01" value="${p.precioCaja2}" onchange="app.updDraftProd(${i}, 'precioCaja2', this.value)" placeholder="0.00" /></td>
+                  <td class="p-1.5 text-xs font-semibold text-right whitespace-nowrap">${fmt.money(calc.precioCompra2)}</td>
+                ` : ''}
+                <td class="p-1.5 text-xs font-extrabold text-right whitespace-nowrap text-petrol-dark">${fmt.money(calc.precioCompraProm)}</td>
+              ` : `
+                <td class="p-1.5"><input class="cell-input" type="number" step="0.01" value="${p.precioCompra1}" onchange="app.updDraftProd(${i}, 'precioCompra1', this.value)" placeholder="Costo" /></td>
+              `}
+              <td class="p-1.5 text-center">
+                <button onclick="app.delDraftProd(${i})" class="text-rose-600 font-bold text-sm px-2" title="Quitar fila">✕</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div class="mt-4 pt-4 border-t border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-end gap-3">
+              <div class="flex-1 min-w-[200px]">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre de la sección</label>
+                <input class="cell-input" value="${d.nombre}" onchange="app.editDraft.nombre = this.value" placeholder="Ej. Dulces, Audífonos, Servicios" />
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 pb-2 cursor-pointer">
+                <input type="checkbox" ${d.esServicio ? 'checked' : ''} onchange="app.editDraft.esServicio = this.checked; app.render();" class="rounded text-petrol" />
+                Es servicio (sin stock)
+              </label>
+              ${!d.esServicio ? `
+                <button onclick="app.toggleProv2()" class="px-3 py-2 rounded-xl border border-petrol text-petrol text-xs font-semibold mb-0.5">
+                  ${d.tieneProv2 ? 'Quitar Proveedor 2' : '+ Agregar Proveedor 2'}
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="table-wrap border border-slate-200 rounded-xl">
+              <table class="w-full text-left text-[11px]">
+                <thead class="bg-petrol-dark text-white uppercase">
+                  <tr>
+                    <th class="p-2">Código</th>
+                    <th class="p-2">Producto</th>
+                    <th class="p-2">P. Venta</th>
+                    <th class="p-2 text-right">Ganancia</th>
+                    <th class="p-2 text-right">Rentab. %</th>
+                    ${!d.esServicio ? `
+                      <th class="p-2">Mostr.</th>
+                      <th class="p-2">Bodega</th>
+                      <th class="p-2">Prov. 1</th>
+                      <th class="p-2">Cant/Caja</th>
+                      <th class="p-2">P. Caja 1</th>
+                      <th class="p-2 text-right">P. Comp 1</th>
+                      ${d.tieneProv2 ? `
+                        <th class="p-2">Prov. 2</th>
+                        <th class="p-2">Cant/Caja 2</th>
+                        <th class="p-2">P. Caja 2</th>
+                        <th class="p-2 text-right">P. Comp 2</th>
+                      ` : ''}
+                      <th class="p-2 text-right">P. Comp Prom</th>
+                    ` : `<th class="p-2">Costo Unit.</th>`}
+                    <th class="p-2 text-center">✕</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button onclick="app.editDraft.productos.push(app.blankProducto()); app.render();" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">+ Agregar fila</button>
+              <div class="flex gap-2">
+                ${this.editSeccionId ? `<button onclick="app.eliminarSeccionActual()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold">Eliminar Sección</button>` : ''}
+                <button onclick="app.editDraft=null; app.render();" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold">Cancelar</button>
+                <button onclick="app.guardarSeccion()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Guardar Sección</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      updDraftProd(idx, field, val) {
+        this.editDraft.productos[idx][field] = val;
+        this.render();
+      },
+
+      delDraftProd(idx) {
+        this.editDraft.productos.splice(idx, 1);
+        this.render();
+      },
+
+      guardarSeccion() {
+        const nombre = (this.editDraft.nombre || '').trim();
+        if (!nombre) return ui.toast('Ponle un nombre a la sección.', 'warn');
+        this.editDraft.nombre = nombre;
+        this.editDraft.productos = this.editDraft.productos.filter(p => (p.producto || '').trim() !== '' || (p.codigo || '').trim() !== '');
+        if (this.editSeccionId) {
+          const i = this.state.secciones.findIndex(s => s.id === this.editSeccionId);
+          if (i >= 0) this.state.secciones[i] = structuredClone(this.editDraft);
+        } else {
+          this.state.secciones.push(structuredClone(this.editDraft));
+        }
+        this.editDraft = null;
+        this.editSeccionId = null;
+        this.save();
+        ui.toast('Sección guardada correctamente.', 'ok');
+        this.render();
+      },
+
+      eliminarSeccionActual() {
+        ui.confirm('Eliminar sección', '¿Seguro que deseas eliminar esta sección y todos sus productos?', () => {
+          this.state.secciones = this.state.secciones.filter(s => s.id !== this.editSeccionId);
+          this.editDraft = null;
+          this.editSeccionId = null;
+          this.save();
+          ui.toast('Sección eliminada.', 'ok');
+          this.render();
+        }, 'Eliminar');
+      },
+
+      exportarJSON() {
+        const blob = new Blob([JSON.stringify(this.state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `ESTADO_CRED_RESPALDO_${fmt.todayISO()}.json`;
+        a.click();
+        ui.toast('Respaldo .json descargado.', 'ok');
+      },
+
+      importarJSON(ev) {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed.secciones) throw new Error('Archivo inválido');
+            this.state = Object.assign({}, structuredClone(DEFAULT_STATE), parsed);
+            this.save();
+            ui.toast('Respaldo restaurado con éxito.', 'ok');
+            this.navigate('menu');
+          } catch (err) {
+            ui.toast('El archivo no es un respaldo válido.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      },
+
+      /* ===================== 3. INVENTARIO (SOLO LECTURA) ===================== */
+      renderInventario() {
+        if (this.state.secciones.length === 0) {
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3 fade-in">
+              <div class="w-12 h-12 mx-auto rounded-full bg-teal-50 text-petrol flex items-center justify-center text-2xl">📦</div>
+              <h2 class="font-extrabold text-petrol-dark text-lg">No hay secciones ni productos registrados</h2>
+              <p class="text-sm text-slate-500">Entra a <strong>Ajustes</strong> para agregar tus proveedores, crear secciones y registrar tus productos.</p>
+              <button onclick="app.navigate('ajustes')" class="px-5 py-2.5 rounded-xl bg-petrol text-white text-sm font-semibold">Ir a Ajustes</button>
+            </div>
+          `;
+        }
+
+        const tables = this.state.secciones.map(sec => {
+          const rows = sec.productos.length
+            ? sec.productos.map(p => {
+                const c = calcProducto(p, sec.esServicio, sec.tieneProv2);
+                return `
+                  <tr class="border-t border-slate-200 ${c.rentClass}">
+                    <td class="px-3 py-2 text-xs font-mono">${p.codigo || '-'}</td>
+                    <td class="px-3 py-2 text-xs font-semibold">${p.producto || '-'}</td>
+                    <td class="px-3 py-2 text-xs text-right">${fmt.money(p.precioVenta)}</td>
+                    <td class="px-3 py-2 text-xs text-right font-bold">${fmt.money(c.ganancia)}</td>
+                    <td class="px-3 py-2 text-xs text-right font-bold">${c.rentabilidad.toFixed(1)}%</td>
+                    ${!sec.esServicio ? `
+                      <td class="px-3 py-2 text-xs text-center font-semibold">${p.mostrador || 0}</td>
+                      <td class="px-3 py-2 text-xs text-center font-semibold">${p.bodega || 0}</td>
+                      <td class="px-3 py-2 text-xs">${p.prov1 || '-'}</td>
+                      <td class="px-3 py-2 text-xs text-right">${fmt.money(c.precioCompra1)}</td>
+                      ${sec.tieneProv2 ? `<td class="px-3 py-2 text-xs">${p.prov2 || '-'}</td><td class="px-3 py-2 text-xs text-right">${fmt.money(c.precioCompra2)}</td>` : ''}
+                      <td class="px-3 py-2 text-xs text-right font-bold text-petrol-dark">${fmt.money(c.precioCompraProm)}</td>
+                    ` : `<td class="px-3 py-2 text-xs text-right">${fmt.money(c.precioCompra1)}</td>`}
+                  </tr>`;
+              }).join('')
+            : `<tr><td colspan="12" class="p-4 text-center text-xs text-slate-400">Sin productos en esta sección.</td></tr>`;
+
+          return `
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="bg-petrol text-white px-4 py-2.5 flex items-center justify-between">
+                <h3 class="font-bold text-sm">${sec.nombre} ${sec.esServicio ? '<span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full ml-1">Servicio</span>' : ''}</h3>
+                <span class="text-[11px] text-teal-100">${sec.productos.length} productos</span>
+              </div>
+              <div class="table-wrap">
+                <table class="w-full text-left">
+                  <thead class="bg-slate-50 text-[10px] uppercase text-slate-500">
+                    <tr>
+                      <th class="px-3 py-2">Código</th>
+                      <th class="px-3 py-2">Producto</th>
+                      <th class="px-3 py-2 text-right">P. Venta</th>
+                      <th class="px-3 py-2 text-right">Ganancia</th>
+                      <th class="px-3 py-2 text-right">Rentab. %</th>
+                      ${!sec.esServicio ? `
+                        <th class="px-3 py-2 text-center">Mostr.</th>
+                        <th class="px-3 py-2 text-center">Bodega</th>
+                        <th class="px-3 py-2">Prov. 1</th>
+                        <th class="px-3 py-2 text-right">P. Comp 1</th>
+                        ${sec.tieneProv2 ? `<th class="px-3 py-2">Prov. 2</th><th class="px-3 py-2 text-right">P. Comp 2</th>` : ''}
+                        <th class="px-3 py-2 text-right">P. Prom</th>
+                      ` : `<th class="px-3 py-2 text-right">Costo</th>`}
+                    </tr>
+                  </thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>
+            </section>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-4 fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-extrabold text-petrol-dark">Inventario (Solo lectura)</h2>
+                <p class="text-[11px] text-slate-500">Semáforo: <span class="px-1.5 rounded rent-loss">≤0%</span> <span class="px-1.5 rounded rent-low">1-10%</span> <span class="px-1.5 rounded rent-mid">11-20%</span> <span class="px-1.5 rounded border">21-100%</span> <span class="px-1.5 rounded rent-high">>100%</span></p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="app.navigate('menu')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold">← Menú</button>
+                <button onclick="app.navigate('ajustes')" class="px-3 py-1.5 rounded-xl bg-petrol text-white text-xs font-semibold">Editar en Ajustes</button>
+              </div>
+            </div>
+            ${tables}
+          </div>
+        `;
+      },
+
+      /* ===================== 4. CORTE DE CAJA ===================== */
+      renderCorte() {
+        const hoy = fmt.todayISO();
+        const periodo = this.state.ultimoCorteFecha ? `${fmt.dateLabel(this.state.ultimoCorteFecha)} - ${fmt.dateLabel(hoy)}` : 'Primer corte (sin periodo previo)';
+
+        const secBtns = this.state.secciones.map(s => {
+          const open = !!this.corteOpenSecciones[s.id];
+          return `<button onclick="app.toggleCorteSeccion('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${open ? 'bg-petrol text-white border-petrol' : 'bg-white text-petrol border-petrol/40'}">${open ? '▼' : '▶'} ${s.nombre}</button>`;
+        }).join('');
+
+        const secPickers = this.state.secciones.filter(s => this.corteOpenSecciones[s.id]).map(s => `
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-xs text-petrol-dark">${s.nombre} — Selecciona productos para el corte</span>
+              <button onclick="app.agregarSeleccionCorte('${s.id}')" class="px-3 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-semibold">Agregar al corte</button>
+            </div>
+            <div class="table-wrap">
+              <table class="w-full text-left text-xs bg-white rounded-lg overflow-hidden">
+                <thead class="bg-slate-100 text-[10px] uppercase text-slate-500">
+                  <tr><th class="p-2 w-8">✓</th><th class="p-2">Código</th><th class="p-2">Producto</th><th class="p-2 text-right">P. Venta</th><th class="p-2 text-center">Mostr.</th><th class="p-2 text-center">Bodega</th></tr>
+                </thead>
+                <tbody>
+                  ${s.productos.map(p => `
+                    <tr class="border-t border-slate-100">
+                      <td class="p-2"><input type="checkbox" data-sec="${s.id}" value="${p.id}" class="corte-chk" /></td>
+                      <td class="p-2 font-mono">${p.codigo || '-'}</td>
+                      <td class="p-2 font-medium">${p.producto}</td>
+                      <td class="p-2 text-right">${fmt.money(p.precioVenta)}</td>
+                      <td class="p-2 text-center">${s.esServicio ? '∞' : (p.mostrador || 0)}</td>
+                      <td class="p-2 text-center">${s.esServicio ? '∞' : (p.bodega || 0)}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `).join('');
+
+        /* Agrupar borrador por sección */
+        const grouped = {};
+        this.state.corteBorrador.items.forEach((it, idx) => {
+          if (!grouped[it.seccionNombre]) grouped[it.seccionNombre] = [];
+          grouped[it.seccionNombre].push({ ...it, idx });
+        });
+
+        let totalNetoVenta = 0;
+        let totalNetoGanancia = 0;
+
+        const corteTables = Object.keys(grouped).map(secName => {
+          let subV = 0, subG = 0;
+          const rows = grouped[secName].map(it => {
+            const tv = (Number(it.cantVendida) || 0) * (Number(it.precioVenta) || 0);
+            const tg = (Number(it.cantVendida) || 0) * (Number(it.gananciaUnit) || 0);
+            subV += tv; subG += tg;
+            return `
+              <tr class="border-t border-slate-100">
+                <td class="px-3 py-2 text-xs font-mono">${it.codigo || '-'}</td>
+                <td class="px-3 py-2 text-xs font-semibold">${it.producto}</td>
+                <td class="px-3 py-2 text-center">
+                  <input type="number" min="0" value="${it.cantVendida}" onchange="app.updCorteCant(${it.idx}, this.value)" class="cell-input w-20 text-center" />
+                </td>
+                <td class="px-3 py-2 text-xs text-right font-semibold">${fmt.money(tv)}</td>
+                <td class="px-3 py-2 text-xs text-right font-semibold text-emerald-700">${fmt.money(tg)}</td>
+                <td class="px-3 py-2 text-center no-print">
+                  <button onclick="app.quitarCorteItem(${it.idx})" class="text-rose-600 font-bold">✕</button>
+                </td>
+              </tr>`;
+          }).join('');
+          totalNetoVenta += subV;
+          totalNetoGanancia += subG;
+          return `
+            <div class="border border-slate-200 rounded-xl overflow-hidden print-only-card">
+              <div class="bg-slate-100 px-3 py-2 text-xs font-bold text-petrol-dark flex justify-between">
+                <span>${secName}</span>
+                <span>Subtotal Venta: ${fmt.money(subV)} | Ganancia: ${fmt.money(subG)}</span>
+              </div>
+              <div class="table-wrap">
+                <table class="w-full text-left">
+                  <thead class="text-[10px] uppercase text-slate-500 bg-slate-50">
+                    <tr><th class="px-3 py-2">Código</th><th class="px-3 py-2">Producto</th><th class="px-3 py-2 text-center">Cant. Vendida</th><th class="px-3 py-2 text-right">Total Venta</th><th class="px-3 py-2 text-right">Ganancia</th><th class="px-3 py-2 no-print"></th></tr>
+                  </thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>
+            </div>`;
+        }).join('');
+
+        return `
+          <div class="space-y-4 fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+              <h2 class="text-lg font-extrabold text-petrol-dark">Corte de Caja #${this.state.corteContador}</h2>
+              <button onclick="app.navigate('menu')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold">← Menú</button>
+            </div>
+
+            <section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 print-only-card">
+              <div class="flex flex-wrap justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <div class="text-sm font-extrabold text-petrol-dark">ESTADO CRED — Corte #${this.state.corteContador}</div>
+                  <div class="text-xs text-slate-500">Fecha: <strong>${fmt.dateLabel(hoy)}</strong></div>
+                </div>
+                <div class="text-xs text-slate-600 bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-100">
+                  Periodo: <strong>${periodo}</strong>
+                </div>
+              </div>
+
+              <div class="no-print space-y-2">
+                <p class="text-xs font-semibold text-slate-600">Agregar secciones al corte:</p>
+                <div class="flex flex-wrap gap-2">${secBtns || '<span class="text-xs text-slate-400">Primero crea secciones en Ajustes.</span>'}</div>
+                ${secPickers}
+              </div>
+
+              ${corteTables || '<p class="text-center text-xs text-slate-400 py-6">Aún no has agregado productos a este corte.</p>'}
+
+              <div class="bg-petrol-dark text-white rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p class="text-[11px] uppercase tracking-wider text-teal-100">Total Neto de Ventas</p>
+                  <p class="text-2xl font-extrabold">${fmt.money(totalNetoVenta)} MXN</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-[11px] uppercase tracking-wider text-emerald-200">Ganancia Neta Estimada</p>
+                  <p class="text-2xl font-extrabold text-emerald-300">${fmt.money(totalNetoGanancia)} MXN</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2 justify-end no-print pt-2">
+                <button onclick="app.guardarCortePNG()" class="px-4 py-2 rounded-xl bg-white border border-petrol text-petrol text-xs font-semibold">🖼 Guardar Imagen (PNG)</button>
+                <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold">🖨 Imprimir / PDF</button>
+                <button onclick="app.intentarFinalizarCorte()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">✓ Finalizar Corte</button>
+              </div>
+            </section>
+          </div>
+        `;
+      },
+
+      toggleCorteSeccion(id) {
+        this.corteOpenSecciones[id] = !this.corteOpenSecciones[id];
+        this.render();
+      },
+
+      agregarSeleccionCorte(secId) {
+        const sec = this.state.secciones.find(s => s.id === secId);
+        if (!sec) return;
+        const checks = document.querySelectorAll(`.corte-chk[data-sec="${secId}"]:checked`);
+        let added = 0;
+        checks.forEach(ch => {
+          const p = sec.productos.find(x => x.id === ch.value);
+          if (!p) return;
+          if (this.state.corteBorrador.items.some(it => it.prodId === p.id)) return;
+          const c = calcProducto(p, sec.esServicio, sec.tieneProv2);
+          this.state.corteBorrador.items.push({
+            seccionId: sec.id, seccionNombre: sec.nombre, esServicio: sec.esServicio,
+            prodId: p.id, codigo: p.codigo, producto: p.producto,
+            precioVenta: Number(p.precioVenta) || 0,
+            gananciaUnit: c.ganancia,
+            cantVendida: 1
+          });
+          added++;
+        });
+        this.corteOpenSecciones[secId] = false;
+        this.save();
+        if (added) ui.toast(`${added} producto(s) agregados al corte.`, 'ok');
+        this.render();
+      },
+
+      updCorteCant(idx, val) {
+        this.state.corteBorrador.items[idx].cantVendida = Math.max(0, Number(val) || 0);
+        this.save();
+        this.render();
+      },
+
+      quitarCorteItem(idx) {
+        this.state.corteBorrador.items.splice(idx, 1);
+        this.save();
+        this.render();
+      },
+
+      guardarCortePNG() {
+        const items = this.state.corteBorrador.items;
+        if (items.length === 0) return ui.toast('Agrega productos antes de guardar la imagen.', 'warn');
+        const hoy = fmt.todayISO();
+        const periodo = this.state.ultimoCorteFecha ? `${fmt.dateLabel(this.state.ultimoCorteFecha)} - ${fmt.dateLabel(hoy)}` : 'Primer corte';
+        const width = 900;
+        const rowH = 34;
+        const height = 220 + items.length * rowH;
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = '#0b3944';
+        ctx.fillRect(0, 0, width, 96);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 28px Inter, Arial, sans-serif';
+        ctx.fillText(`ESTADO CRED — CORTE #${this.state.corteContador}`, 36, 48);
+        ctx.font = '16px Inter, Arial, sans-serif';
+        ctx.fillStyle = '#cce7ec';
+        ctx.fillText(`Fecha: ${fmt.dateLabel(hoy)}   |   Periodo: ${periodo}`, 36, 76);
+
+        let y = 132;
+        ctx.fillStyle = '#0f4c5c';
+        ctx.font = 'bold 14px Inter, Arial, sans-serif';
+        ctx.fillText('SECCIÓN / PRODUCTO', 36, y);
+        ctx.fillText('CANT.', 520, y);
+        ctx.fillText('TOTAL VENTA', 620, y);
+        ctx.fillText('GANANCIA', 760, y);
+        y += 12;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.beginPath(); ctx.moveTo(36, y); ctx.lineTo(width - 36, y); ctx.stroke();
+        y += 24;
+
+        let totV = 0, totG = 0;
+        ctx.font = '14px Inter, Arial, sans-serif';
+        items.forEach(it => {
+          const tv = it.cantVendida * it.precioVenta;
+          const tg = it.cantVendida * it.gananciaUnit;
+          totV += tv; totG += tg;
+          ctx.fillStyle = '#0f2930';
+          ctx.fillText(`${it.seccionNombre} - ${it.producto}`.slice(0, 48), 36, y);
+          ctx.fillText(String(it.cantVendida), 530, y);
+          ctx.fillText(fmt.money(tv), 620, y);
+          ctx.fillStyle = '#15803d';
+          ctx.fillText(fmt.money(tg), 760, y);
+          y += rowH;
+        });
+
+        ctx.strokeStyle = '#0f4c5c';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(36, y); ctx.lineTo(width - 36, y); ctx.stroke();
+        y += 32;
+        ctx.fillStyle = '#0b3944';
+        ctx.font = 'bold 20px Inter, Arial, sans-serif';
+        ctx.fillText(`TOTAL VENTA: ${fmt.money(totV)} MXN`, 36, y);
+        ctx.fillStyle = '#15803d';
+        ctx.fillText(`GANANCIA: ${fmt.money(totG)} MXN`, 500, y);
+
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = `CORTE_${this.state.corteContador}_${hoy}.png`;
+        a.click();
+
+        this.state.corteBorrador.guardadoImagen = true;
+        this.save();
+        ui.toast('Imagen PNG del corte descargada y marcada como respaldada.', 'ok');
+      },
+
+      intentarFinalizarCorte() {
+        if (this.state.corteBorrador.items.length === 0) return ui.toast('No hay productos en el corte.', 'warn');
+        if (!this.state.corteBorrador.guardadoImagen) {
+          ui.confirm(
+            '¿Finalizar sin guardar imagen?',
+            'Aún no has descargado la imagen PNG de este corte. ¿Deseas finalizarlo de todos modos?',
+            () => this.finalizarCorte(),
+            'Finalizar sin PNG'
+          );
+        } else {
+          ui.confirm(
+            'Finalizar Corte',
+            'Tu corte ya tiene imagen respaldada. Al finalizar se descontarán las piezas del inventario y avanzará el contador.',
+            () => this.finalizarCorte(),
+            'Finalizar Corte'
+          );
+        }
+      },
+
+      finalizarCorte() {
+        const hoy = fmt.todayISO();
+        const periodo = this.state.ultimoCorteFecha ? `${fmt.dateLabel(this.state.ultimoCorteFecha)} - ${fmt.dateLabel(hoy)}` : fmt.dateLabel(hoy);
+        let totalVenta = 0, totalGanancia = 0;
+
+        this.state.corteBorrador.items.forEach(it => {
+          const cant = Number(it.cantVendida) || 0;
+          totalVenta += cant * it.precioVenta;
+          totalGanancia += cant * it.gananciaUnit;
+
+          if (!it.esServicio && cant > 0) {
+            const sec = this.state.secciones.find(s => s.id === it.seccionId);
+            const prod = sec?.productos.find(p => p.id === it.prodId);
+            if (prod) {
+              let rest = cant;
+              const enMostr = Number(prod.mostrador) || 0;
+              if (enMostr >= rest) { prod.mostrador = enMostr - rest; rest = 0; }
+              else { prod.mostrador = 0; rest -= enMostr; prod.bodega = Math.max(0, (Number(prod.bodega) || 0) - rest); }
+            }
+          }
+          if (cant > 0) {
+            this.state.salidas.unshift({
+              id: fmt.uid(), fecha: hoy, tipo: 'corte',
+              corteNum: this.state.corteContador,
+              seccionNombre: it.seccionNombre, producto: it.producto,
+              cantidad: cant, costoTotal: cant * it.precioVenta
+            });
+          }
+        });
+
+        this.state.cortes.push({
+          numero: this.state.corteContador,
+          fechaISO: hoy,
+          periodo,
+          items: structuredClone(this.state.corteBorrador.items),
+          totalVenta,
+          totalGanancia,
+          guardadoImagen: this.state.corteBorrador.guardadoImagen
+        });
+
+        this.state.ultimoCorteFecha = hoy;
+        this.state.corteContador += 1;
+        this.state.corteBorrador = { items: [], guardadoImagen: false };
+        this.save();
+        ui.toast('Corte finalizado y descontado del inventario.', 'ok');
+        this.render();
+      },
+
+      /* ===================== 5. ENTRADAS ===================== */
+      renderEntradas() {
+        const rows = this.state.entradas.length
+          ? this.state.entradas.map(e => `
+              <tr class="border-t border-slate-100">
+                <td class="px-3 py-2 text-xs whitespace-nowrap">${fmt.dateLabel(e.fecha)}</td>
+                <td class="px-3 py-2 text-xs font-semibold">${e.producto}<div class="text-[10px] text-slate-400">${e.seccionNombre}</div></td>
+                <td class="px-3 py-2 text-xs text-center">${e.cajas} (${e.piezas} pzas)</td>
+                <td class="px-3 py-2 text-xs text-right">${fmt.money(e.precioUnit)}</td>
+                <td class="px-3 py-2 text-xs text-right font-semibold">${fmt.money(e.montoTotal)}</td>
+                <td class="px-3 py-2 text-xs text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${e.tipoPago === 'Crédito' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${e.tipoPago}</span></td>
+                <td class="px-3 py-2 text-[11px] font-medium">${e.ahorroTexto}</td>
+              </tr>`).join('')
+          : `<tr><td colspan="7" class="p-6 text-center text-xs text-slate-400">Sin entradas registradas aún.</td></tr>`;
+
+        return `
+          <div class="space-y-4 fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-extrabold text-petrol-dark">Entradas de Mercancía</h2>
+                <p class="text-xs text-slate-500">Hoy: ${fmt.dateLabel(fmt.todayISO())}</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="app.navigate('menu')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold">← Menú</button>
+                <button onclick="app.openEntradaModal()" class="px-4 py-1.5 rounded-xl bg-petrol text-white text-xs font-bold">+ Registrar Entrada</button>
+              </div>
+            </div>
+
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="table-wrap">
+                <table class="w-full text-left">
+                  <thead class="bg-slate-50 text-[10px] uppercase text-slate-500">
+                    <tr><th class="px-3 py-2">Fecha</th><th class="px-3 py-2">Producto</th><th class="px-3 py-2 text-center">Cajas / Pzas</th><th class="px-3 py-2 text-right">P. Unit.</th><th class="px-3 py-2 text-right">Total</th><th class="px-3 py-2 text-center">Pago</th><th class="px-3 py-2">Comparativa</th></tr>
+                  </thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        `;
+      },
+
+      openEntradaModal() {
+        const secs = this.state.secciones.filter(s => !s.esServicio);
+        if (secs.length === 0) return ui.toast('Primero crea una sección de productos en Ajustes.', 'warn');
+        const secOpts = secs.map(s => `<option value="${s.id}">${s.nombre}</option>`).join('');
+        ui.openModal({
+          title: 'Registrar Entrada',
+          bodyHTML: `
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Sección</label>
+                <select id="ent-sec" class="cell-input" onchange="app.fillEntradaProds()">${secOpts}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Producto</label>
+                <select id="ent-prod" class="cell-input" onchange="app.fillEntradaMeta()"></select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Cant. Cajas</label>
+                  <input id="ent-cajas" type="number" min="1" value="1" class="cell-input" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Pzas x Caja</label>
+                  <input id="ent-pxc" type="number" min="1" value="1" class="cell-input" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Precio x Caja ($)</label>
+                  <input id="ent-pcaja" type="number" step="0.01" min="0" value="0" class="cell-input" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Forma de pago</label>
+                  <select id="ent-pago" class="cell-input">
+                    <option value="Contado">Contado</option>
+                    <option value="Crédito">Crédito / Fiado</option>
+                  </select>
+                </div>
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs text-slate-700">
+                <input id="ent-upd-costo" type="checkbox" class="rounded text-petrol" />
+                Actualizar costo en inventario si cambió
+              </label>
+            </div>
+          `,
+          footerHTML: `
+            <button onclick="ui.closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold">Cancelar</button>
+            <button onclick="app.guardarEntrada()" class="px-4 py-2 rounded-xl bg-petrol text-white text-xs font-semibold">Guardar Entrada</button>
+          `
+        });
+        this.fillEntradaProds();
+      },
+
+      fillEntradaProds() {
+        const secId = document.getElementById('ent-sec').value;
+        const sec = this.state.secciones.find(s => s.id === secId);
+        const sel = document.getElementById('ent-prod');
+        sel.innerHTML = (sec?.productos || []).map(p => `<option value="${p.id}">${p.codigo ? p.codigo + ' - ' : ''}${p.producto}</option>`).join('');
+        this.fillEntradaMeta();
+      },
+
+      fillEntradaMeta() {
+        const sec = this.state.secciones.find(s => s.id === document.getElementById('ent-sec').value);
+        const p = sec?.productos.find(x => x.id === document.getElementById('ent-prod').value);
+        if (p) document.getElementById('ent-pxc').value = p.cantXCaja1 || 1;
+      },
+
+      guardarEntrada() {
+        const secId = document.getElementById('ent-sec').value;
+        const prodId = document.getElementById('ent-prod').value;
+        const cajas = Math.max(1, Number(document.getElementById('ent-cajas').value) || 0);
+        const cantXCaja = Math.max(1, Number(document.getElementById('ent-pxc').value) || 0);
+        const precioCaja = Math.max(0, Number(document.getElementById('ent-pcaja').value) || 0);
+        const tipoPago = document.getElementById('ent-pago').value;
+        const updCosto = document.getElementById('ent-upd-costo').checked;
+
+        const sec = this.state.secciones.find(s => s.id === secId);
+        const p = sec?.productos.find(x => x.id === prodId);
+        if (!p) return ui.toast('Selecciona un producto válido.', 'warn');
+
+        const c = calcProducto(p, false, sec.tieneProv2);
+        const precioUnit = precioCaja / cantXCaja;
+        const diff = precioUnit - c.precioCompraProm;
+        let ahorroTexto = 'Igual al costo actual';
+        if (c.precioCompraProm > 0) {
+          if (diff < -0.005) ahorroTexto = `Ahorraste ${fmt.money(Math.abs(diff))}/pza`;
+          else if (diff > 0.005) ahorroTexto = `Pagaste +${fmt.money(diff)}/pza`;
+        }
+
+        const piezas = cajas * cantXCaja;
+        p.bodega = (Number(p.bodega) || 0) + piezas;
+        if (updCosto && precioCaja > 0) {
+          p.cantXCaja1 = cantXCaja;
+          p.precioCaja1 = precioCaja;
+        }
+
+        this.state.entradas.unshift({
+          id: fmt.uid(), fecha: fmt.todayISO(),
+          seccionId: sec.id, seccionNombre: sec.nombre,
+          prodId: p.id, codigo: p.codigo, producto: p.producto,
+          cajas, cantXCaja, piezas, precioCaja, precioUnit,
+          montoTotal: cajas * precioCaja, tipoPago, ahorroTexto
+        });
+
+        this.save();
+        ui.closeModal();
+        ui.toast(`Entrada registrada (+${piezas} pzas a bodega). ${ahorroTexto}`, 'ok');
+        this.render();
+      },
+
+      /* ===================== 6. SALIDAS / MERMAS / TRASPASOS ===================== */
+      renderSalidas() {
+        const tabs = [
+          { id: 'ventas', label: 'Ventas por Cortes' },
+          { id: 'merma', label: 'Merma / Consumo' },
+          { id: 'traspaso', label: 'Bodega → Mostrador' }
+        ].map(t => `<button onclick="app.salidasTab='${t.id}'; app.render();" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${this.salidasTab === t.id ? 'bg-petrol text-white' : 'bg-white border border-slate-200 text-slate-600'}">${t.label}</button>`).join('');
+
+        let body = '';
+        if (this.salidasTab === 'ventas') {
+          const vs = this.state.salidas.filter(s => s.tipo === 'corte');
+          body = vs.length
+            ? `<div class="table-wrap"><table class="w-full text-left text-xs"><thead class="bg-slate-50 text-[10px] uppercase text-slate-500"><tr><th class="p-3">Fecha</th><th class="p-3">Corte</th><th class="p-3">Producto</th><th class="p-3 text-center">Cant.</th><th class="p-3 text-right">Venta</th></tr></thead><tbody>
+                ${vs.map(s => `<tr class="border-t border-slate-100"><td class="p-3">${fmt.dateLabel(s.fecha)}</td><td class="p-3">#${s.corteNum}</td><td class="p-3 font-semibold">${s.producto}</td><td class="p-3 text-center">${s.cantidad}</td><td class="p-3 text-right">${fmt.money(s.costoTotal)}</td></tr>`).join('')}
+               </tbody></table></div>`
+            : `<p class="p-6 text-center text-xs text-slate-400">Aún no hay salidas registradas por cortes de caja.</p>`;
+        } else if (this.salidasTab === 'merma') {
+          const ms = this.state.salidas.filter(s => s.tipo === 'merma');
+          const secs = this.state.secciones.filter(s => !s.esServicio);
+          body = `
+            <div class="p-4 space-y-3">
+              ${secs.length ? `
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                  <select id="merma-sec" class="cell-input" onchange="app.fillSelectProds('merma-sec','merma-prod')">${secs.map(s => `<option value="${s.id}">${s.nombre}</option>`).join('')}</select>
+                  <select id="merma-prod" class="cell-input">${secs[0].productos.map(p => `<option value="${p.id}">${p.producto}</option>`).join('')}</select>
+                  <select id="merma-origen" class="cell-input"><option value="mostrador">Desde Mostrador</option><option value="bodega">Desde Bodega</option></select>
+                  <div class="flex gap-2"><input id="merma-cant" type="number" min="1" value="1" class="cell-input w-20" /><button onclick="app.registrarMerma()" class="px-3 py-2 rounded-xl bg-rose-700 text-white text-xs font-semibold flex-1">Registrar</button></div>
+                </div>
+              ` : '<p class="text-xs text-slate-400">Crea secciones en Ajustes primero.</p>'}
+              <div class="table-wrap border border-slate-200 rounded-xl">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-50 text-[10px] uppercase text-slate-500"><tr><th class="p-2">Fecha</th><th class="p-2">Producto</th><th class="p-2 text-center">Cant.</th><th class="p-2 text-right">Pérdida (Costo)</th></tr></thead>
+                  <tbody>${ms.length ? ms.map(m => `<tr class="border-t border-slate-100"><td class="p-2">${fmt.dateLabel(m.fecha)}</td><td class="p-2">${m.producto}</td><td class="p-2 text-center">${m.cantidad}</td><td class="p-2 text-right text-rose-700 font-semibold">${fmt.money(m.costoTotal)}</td></tr>`).join('') : '<tr><td colspan="4" class="p-4 text-center text-slate-400">Sin mermas registradas.</td></tr>'}</tbody>
+                </table>
+              </div>
+            </div>`;
+        } else {
+          const secs = this.state.secciones.filter(s => !s.esServicio);
+          body = `
+            <div class="p-4 space-y-3">
+              <p class="text-xs text-slate-500">Mueve piezas de <strong>Bodega</strong> a <strong>Mostrador</strong> para mantener exactos tu Activo Circulante y No Circulante.</p>
+              ${secs.length ? `
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <select id="tras-sec" class="cell-input" onchange="app.fillSelectProds('tras-sec','tras-prod')">${secs.map(s => `<option value="${s.id}">${s.nombre}</option>`).join('')}</select>
+                  <select id="tras-prod" class="cell-input">${secs[0].productos.map(p => `<option value="${p.id}">${p.producto} (Bod: ${p.bodega || 0})</option>`).join('')}</select>
+                  <div class="flex gap-2"><input id="tras-cant" type="number" min="1" value="1" class="cell-input w-20" /><button onclick="app.registrarTraspaso()" class="px-3 py-2 rounded-xl bg-petrol text-white text-xs font-semibold flex-1">Traspasar</button></div>
+                </div>
+              ` : '<p class="text-xs text-slate-400">Crea secciones en Ajustes primero.</p>'}
+            </div>`;
+        }
+
+        return `
+          <div class="space-y-4 fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg font-extrabold text-petrol-dark">Salidas / Mermas / Traspasos</h2>
+              <button onclick="app.navigate('menu')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold">← Menú</button>
+            </div>
+            <div class="flex flex-wrap gap-2">${tabs}</div>
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">${body}</section>
+          </div>
+        `;
+      },
+
+      fillSelectProds(secElId, prodElId) {
+        const sec = this.state.secciones.find(s => s.id === document.getElementById(secElId).value);
+        document.getElementById(prodElId).innerHTML = (sec?.productos || []).map(p => `<option value="${p.id}">${p.producto} (Bod: ${p.bodega || 0})</option>`).join('');
+      },
+
+      registrarMerma() {
+        const sec = this.state.secciones.find(s => s.id === document.getElementById('merma-sec').value);
+        const p = sec?.productos.find(x => x.id === document.getElementById('merma-prod').value);
+        const origen = document.getElementById('merma-origen').value;
+        const cant = Math.max(1, Number(document.getElementById('merma-cant').value) || 0);
+        if (!p) return;
+        const c = calcProducto(p, false, sec.tieneProv2);
+        p[origen] = Math.max(0, (Number(p[origen]) || 0) - cant);
+        this.state.salidas.unshift({
+          id: fmt.uid(), fecha: fmt.todayISO(), tipo: 'merma',
+          seccionNombre: sec.nombre, producto: p.producto,
+          cantidad: cant, costoTotal: cant * c.precioCompraProm
+        });
+        this.save();
+        ui.toast(`Merma de ${cant} pza(s) descontada de ${origen}.`, 'ok');
+        this.render();
+      },
+
+      registrarTraspaso() {
+        const sec = this.state.secciones.find(s => s.id === document.getElementById('tras-sec').value);
+        const p = sec?.productos.find(x => x.id === document.getElementById('tras-prod').value);
+        const cant = Math.max(1, Number(document.getElementById('tras-cant').value) || 0);
+        if (!p) return;
+        if ((Number(p.bodega) || 0) < cant) return ui.toast('No hay suficientes piezas en bodega.', 'warn');
+        p.bodega = (Number(p.bodega) || 0) - cant;
+        p.mostrador = (Number(p.mostrador) || 0) + cant;
+        this.save();
+        ui.toast(`Traspaso exitoso: ${cant} pza(s) a mostrador.`, 'ok');
+        this.render();
+      },
+
+      /* ===================== 7. REPORTES Y GRÁFICAS ===================== */
+      renderReportes() {
+        const cortes = this.state.cortes;
+        const selCortes = cortes.map(c => `<option value="${c.numero}" ${this.reportCorteNum == c.numero ? 'selected' : ''}>Corte #${c.numero} (${c.periodo})</option>`).join('');
+        const stats = this.computeReportStats();
+
+        return `
+          <div class="space-y-4 fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg font-extrabold text-petrol-dark">Reportes y Gráficas</h2>
+              <button onclick="app.navigate('menu')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold">← Menú</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="app.reportMode='general'; app.render();" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${this.reportMode === 'general' ? 'bg-petrol text-white' : 'bg-white border border-slate-200'}">General (Todos)</button>
+              <button onclick="app.reportMode='corte'; if(!app.reportCorteNum && app.state.cortes.length) app.reportCorteNum = app.state.cortes[app.state.cortes.length-1].numero; app.render();" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${this.reportMode === 'corte' ? 'bg-petrol text-white' : 'bg-white border border-slate-200'}">Por Corte</button>
+              ${this.reportMode === 'corte' && cortes.length ? `<select onchange="app.reportCorteNum=Number(this.value); app.render();" class="cell-input w-auto">${selCortes}</select>` : ''}
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-white rounded-2xl border border-slate-200 p-3">
+                <p class="text-[10px] uppercase text-slate-500 font-semibold">Total Venta</p>
+                <p class="text-lg font-extrabold text-petrol-dark">${fmt.money(stats.totalVenta)}</p>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200 p-3">
+                <p class="text-[10px] uppercase text-slate-500 font-semibold">Ganancia Neta</p>
+                <p class="text-lg font-extrabold text-emerald-700">${fmt.money(stats.totalGanancia)}</p>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200 p-3">
+                <p class="text-[10px] uppercase text-slate-500 font-semibold">Mermas ($)</p>
+                <p class="text-lg font-extrabold text-rose-700">${fmt.money(stats.totalMermas)}</p>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200 p-3">
+                <p class="text-[10px] uppercase text-slate-500 font-semibold">Vs. Corte Ant.</p>
+                <p class="text-sm font-bold text-slate-800 mt-1">${stats.comparativa}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                <p class="text-xs font-bold text-petrol-dark mb-1">Producto más vendido</p>
+                <p class="text-sm font-semibold text-emerald-700">${stats.masVendido}</p>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                <p class="text-xs font-bold text-petrol-dark mb-1">Producto menos vendido</p>
+                <p class="text-sm font-semibold text-amber-700">${stats.menosVendido}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                <h3 class="text-xs font-bold text-petrol-dark mb-2">Ganancias por Sección</h3>
+                <canvas id="chart-secciones" height="220" class="w-full"></canvas>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                <h3 class="text-xs font-bold text-petrol-dark mb-2">Evolución de Ganancias entre Cortes</h3>
+                <canvas id="chart-evolucion" height="220" class="w-full"></canvas>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      computeReportStats() {
+        const cortes = this.state.cortes;
+        const target = this.reportMode === 'corte'
+          ? cortes.filter(c => c.numero === this.reportCorteNum)
+          : cortes;
+
+        let totalVenta = 0, totalGanancia = 0;
+        const byProd = {};
+        const bySec = {};
+
+        target.forEach(c => {
+          totalVenta += c.totalVenta;
+          totalGanancia += c.totalGanancia;
+          c.items.forEach(it => {
+            byProd[it.producto] = (byProd[it.producto] || 0) + (Number(it.cantVendida) || 0);
+            bySec[it.seccionNombre] = (bySec[it.seccionNombre] || 0) + (Number(it.cantVendida) || 0) * (Number(it.gananciaUnit) || 0);
+          });
+        });
+
+        const totalMermas = this.state.salidas.filter(s => s.tipo === 'merma').reduce((s, m) => s + (Number(m.costoTotal) || 0), 0);
+        const prodEntries = Object.entries(byProd).sort((a, b) => b[1] - a[1]);
+        const masVendido = prodEntries.length ? `${prodEntries[0][0]} (${prodEntries[0][1]} pzas)` : 'Sin datos';
+        const menosVendido = prodEntries.length ? `${prodEntries[prodEntries.length - 1][0]} (${prodEntries[prodEntries.length - 1][1]} pzas)` : 'Sin datos';
+
+        let comparativa = 'Sin corte previo';
+        if (cortes.length >= 2) {
+          const last = cortes[cortes.length - 1];
+          const prev = cortes[cortes.length - 2];
+          const diff = last.totalGanancia - prev.totalGanancia;
+          comparativa = diff >= 0 ? `↑ +${fmt.money(diff)}` : `↓ ${fmt.money(diff)}`;
+        }
+        return { totalVenta, totalGanancia, totalMermas, masVendido, menosVendido, comparativa, bySec };
+      },
+
+      drawReportCharts() {
+        const stats = this.computeReportStats();
+        /* Gráfica de barras por sección */
+        const c1 = document.getElementById('chart-secciones');
+        if (c1) {
+          const ctx = c1.getContext('2d');
+          c1.width = c1.parentElement.clientWidth - 32;
+          const W = c1.width, H = c1.height;
+          ctx.clearRect(0, 0, W, H);
+          const entries = Object.entries(stats.bySec);
+          if (!entries.length) {
+            ctx.fillStyle = '#94a3b8'; ctx.font = '13px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Sin datos de cortes aún', W / 2, H / 2);
+          } else {
+            const maxV = Math.max(...entries.map(e => e[1]), 1);
+            const barW = Math.min(60, (W - 60) / entries.length - 16);
+            entries.forEach(([name, val], i) => {
+              const x = 40 + i * ((W - 60) / entries.length) + 8;
+              const h = (val / maxV) * (H - 70);
+              ctx.fillStyle = '#0f4c5c';
+              ctx.fillRect(x, H - 36 - h, barW, h);
+              ctx.fillStyle = '#0f2930'; ctx.font = '10px Inter, sans-serif'; ctx.textAlign = 'center';
+              ctx.fillText(name.slice(0, 10), x + barW / 2, H - 18);
+              ctx.fillText('$' + Math.round(val), x + barW / 2, H - 42 - h);
+            });
+          }
+        }
+
+        /* Gráfica de línea entre cortes */
+        const c2 = document.getElementById('chart-evolucion');
+        if (c2) {
+          const ctx = c2.getContext('2d');
+          c2.width = c2.parentElement.clientWidth - 32;
+          const W = c2.width, H = c2.height;
+          ctx.clearRect(0, 0, W, H);
+          const cortes = this.state.cortes;
+          if (!cortes.length) {
+            ctx.fillStyle = '#94a3b8'; ctx.font = '13px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Finaliza cortes para ver tu evolución', W / 2, H / 2);
+          } else {
+            const maxV = Math.max(...cortes.map(c => c.totalGanancia), 1);
+            const stepX = cortes.length > 1 ? (W - 80) / (cortes.length - 1) : 0;
+            ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 3; ctx.beginPath();
+            cortes.forEach((c, i) => {
+              const x = 40 + (cortes.length > 1 ? i * stepX : (W - 80) / 2);
+              const y = H - 40 - (c.totalGanancia / maxV) * (H - 76);
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            cortes.forEach((c, i) => {
+              const x = 40 + (cortes.length > 1 ? i * stepX : (W - 80) / 2);
+              const y = H - 40 - (c.totalGanancia / maxV) * (H - 76);
+              ctx.fillStyle = '#0b3944';
+              ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#0f2930'; ctx.font = '10px Inter, sans-serif'; ctx.textAlign = 'center';
+              ctx.fillText(`#${c.numero}`, x, H - 18);
+              ctx.fillText('$' + Math.round(c.totalGanancia), x, y - 10);
+            });
+          }
+        }
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => app.init());
+  </script>
+</body>
+</html>
